@@ -1,0 +1,33 @@
+http:
+  port: 8080
+
+apiEndpoints:
+  users:
+    path: /users
+  posts:
+    path: /posts
+
+serviceEndpoints:
+  userService:
+    url: http://user-service:5001   
+  postService:
+    url: http://post-service:5002   
+
+policies:
+  - proxy
+
+pipelines:
+  users:
+    apiEndpoints:
+      - users
+    policies:
+      - proxy:
+          - action:
+              serviceEndpoint: userService
+  posts:
+    apiEndpoints:
+      - posts
+    policies:
+      - proxy:
+          - action:
+              serviceEndpoint: postService

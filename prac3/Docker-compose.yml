@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  blog-gateway:
+    build:
+      context: ./blog-gateway
+    ports:
+      - "8080:8080"
+    networks:
+      - backend
+    depends_on:
+      - user-service
+      - post-service
+
+  user-service:
+    build: ./user-service
+    ports:
+      - "5001:5001"
+  post-service:
+    build: ./post-service
+    ports:
+      - "5002:5002"
+
+
+networks:
+  backend:
+    driver: bridge

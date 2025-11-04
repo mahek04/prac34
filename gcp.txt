@@ -1,0 +1,28 @@
+gcloud services enable run.googleapis.com
+gcloud services enable artifactregistry.googleapis.com
+
+gcloud artifacts repositories create diabetes-repo \
+  --repository-format=docker \
+  --location=us-central1 \
+  --description="Docker repo for diabetes microservices"
+# For webapp
+cd webapp
+gcloud builds submit --tag us-central1-docker.pkg.dev/PROJECT_ID/diabetes-repo/webapp
+
+# For dbapp
+cd ../dbapp
+gcloud builds submit --tag us-central1-docker.pkg.dev/PROJECT_ID/diabetes-repo/dbapp
+# Deploy database microservice first
+gcloud run deploy dbapp \
+  --image us-central1-docker.pkg.dev/PROJECT_ID/diabetes-repo/dbapp \
+  --port 5001 \
+  --region us-central1 \
+  --allow-unauthenticated
+
+# Copy the generated URL (e.g., https://dbapp-xxxxx.run.app)
+gcloud run deploy webapp \
+  --image us-central1-docker.pkg.dev/PROJECT_ID/diabetes-repo/webapp \
+  --port 5000 \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --set-env-vars DB_URL=https://dbapp-xxxxx.run.app
